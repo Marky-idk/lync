@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LYNC | Global Operations Center</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/scrollreveal"></script>
+
+    <style>
+        :root {
+            --forest: #013220;
+            --deep: #000a05;
+            --gold: #C5B358;
+            --white: #f8f9fa;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Prevent scrolling while loading */
+        body.is-loading { overflow: hidden; }
+
+        body { 
+            background: var(--deep); 
+            color: white; 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Global Backgrounds --- */
+        #aura { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle at center, #013220 0%, #000a05 100%); 
+            z-index: -1; 
+        }
+        
+        /* --- FULL SCREEN PRELOADER --- */
+        #loader { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            background: var(--forest); 
+            z-index: 9999; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        /* --- Navigation --- */
+        nav { 
+            padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; 
+            position: fixed; width: 100%; z-index: 100; backdrop-filter: blur(10px); 
+            border-bottom: 1px solid var(--glass-border); 
+        }
+        .logo { 
+            font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); 
+            letter-spacing: 5px; text-decoration: none; font-weight: 700; 
+        }
+
+        /* --- Hero --- */
+        .hero { 
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; 
+            align-items: center; text-align: center; padding: 0 20px;
+        }
+        .hero h1 { 
+            font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 8vw, 7rem); 
+            font-style: italic; 
+        }
+        .hero-sub { 
+            letter-spacing: 5px; color: var(--gold); text-transform: uppercase; font-size: 0.7rem; margin-bottom: 10px;
+        }
+
+        section { padding: 60px 5%; }
+        h2 { 
+            font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 30px; 
+            color: var(--gold); font-style: italic; 
+        }
+
+        /* --- LIVE BOARD (Mobile Scrollable) --- */
+        .glass-card { 
+            background: var(--glass); backdrop-filter: blur(25px); 
+            border: 1px solid var(--glass-border); padding: 30px 20px; border-radius: 4px; 
+            overflow-x: auto; /* Allows horizontal swipe on phones */
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th { 
+            text-align: left; padding: 12px; color: var(--gold); font-size: 0.6rem; 
+            border-bottom: 1px solid var(--gold); letter-spacing: 2px; text-transform: uppercase; 
+        }
+        td { padding: 15px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+        
+        .status-pill { 
+            padding: 4px 10px; font-size: 0.6rem; border: 1px solid #444; 
+            text-transform: uppercase; 
+        }
+        .boarding { border-color: var(--gold); color: var(--gold); animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(197, 179, 88, 0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(197, 179, 88, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(197, 179, 88, 0); }
+        }
+
+        /* --- FORMS GRID --- */
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        .form-box { background: var(--glass); border: 1px solid var(--glass-border); padding: 30px; transition: 0.4s; }
+        .form-box h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--gold); margin-bottom: 20px; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.55rem; color: var(--gold); letter-spacing: 2px; margin-bottom: 6px; text-transform: uppercase; }
+        
+        /* --- DROPDOWN & INPUT FIX --- */
+        input, select, textarea { 
+            width: 100%; 
+            background: #000a05; 
+            border: 1px solid var(--glass-border); 
+            padding: 12px; 
+            color: white; 
+            font-family: 'Inter'; 
+            outline: none; 
+            appearance: none;
+            font-size: 16px; /* Prevents iOS zoom */
+        }
+
+        select option { background-color: #000a05; color: white; }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold); background: #001a11; }
+        
+        .btn { 
+            width: 100%; padding: 15px; background: transparent; border: 1px solid var(--gold); 
+            color: var(--gold); letter-spacing: 3px; cursor: pointer; transition: 0.5s; 
+            font-weight: 600; text-transform: uppercase; font-size: 0.8rem;
+        }
+        .btn:hover { background: var(--gold); color: var(--deep); }
+
+        footer { text-align: center; padding: 60px 20px; opacity: 0.4; font-size: 0.6rem; letter-spacing: 3px; line-height: 2; }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 768px) {
+            nav { padding: 15px 5%; }
+            .logo { font-size: 1.2rem; letter-spacing: 3px; }
+            section { padding: 40px 5%; }
+            h2 { font-size: 1.8rem; }
+            .grid-layout { grid-template-columns: 1fr; } /* Stack forms */
+            .hero h1 { font-size: 3rem; }
+            .form-box { padding: 25px; }
+            .glass-card { margin: 0 -5%; border-left: none; border-right: none; border-radius: 0; }
+        }
+    </style>
+</head>
+<body class="is-loading">
+
+    <div id="loader">
+        <h2 style="color: var(--gold); letter-spacing: 15px; font-family: 'Playfair Display'; font-size: 2.5rem;">LYNC</h2>
+    </div>
+    
+    <div id="aura"></div>
+
+    <nav><a href="#" class="logo">LYNC</a></nav>
+
+    <section class="hero">
+        <div class="hero-sub">Strategic Operations Hub</div>
+        <h1>Elevated Travel.</h1>
+    </section>
+
+    <section id="board">
+        <div class="glass-card">
+            <h2>Hangar Departures</h2>
+            <table>
+                <thead>
+                    <tr><th>Flight</th><th>Destination</th><th>Aircraft</th><th>Status</th></tr>
+                </thead>
+                <tbody id="flight-table"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <div class="grid-layout">
+            <div class="form-box">
+                <h3>Lounge Booking</h3>
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="pass-name" placeholder="Roblox Username">
+                </div>
+                <div class="input-group">
+                    <label>Select Flight</label>
+                    <select id="pass-flight">
+                        <option value="General">Loading Flights...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Class</label>
+                    <select id="pass-class">
+                        <option value="Forest First">Forest First</option>
+                        <option value="Executive">Executive</option>
+                        <option value="Regional">Regional</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="sendBooking()">Confirm Ticket</button>
+            </div>
+
+            <div class="form-box">
+                <h3>Join the Crew</h3>
+                <div class="input-group">
+                    <label>Candidate Name</label>
+                    <input type="text" id="app-name">
+                </div>
+                <div class="input-group">
+                    <label>Role</label>
+                    <select id="app-role">
+                        <option value="Pilot">Lync Pilot</option>
+                        <option value="Ground Crew">Ground Crew / Concierge</option>
+                        <option value="Cabin Crew">Cabin Crew</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Motivation / Experience</label>
+                    <textarea id="app-reason" rows="3" placeholder="Why join Lync?"></textarea>
+                </div>
+                <button class="btn" onclick="sendApplication()">Submit Application</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>LYNC AVIATION GROUP &copy; 2026 | BORN IN ROCKFORD</footer>
+
+    <script>
+        const WEBHOOK_URL = 'https://discord.com/api/webhooks/1457696781281263616/Pb8Se3XsYMuf1mrEkHsVr0Xg5Ycp44LCvuJ-k1iIyzF0VbASiS2i5o68SdtbrbBMCUAj';
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRTg1uJbS78XknrXMe_ds-1LzDz-vj8nTK6Wsn8QnXKcL8EqIhLSSywUh7Gm1WJR6jyIRmB8BMGHabR/pub?output=csv';
+
+        async function fetchOps() {
+            try {
+                const response = await fetch(CSV_URL);
+                const data = await response.text();
+                const rows = data.split('\n').slice(1);
+                const tableBody = document.getElementById('flight-table');
+                const flightSelect = document.getElementById('pass-flight');
+                
+                tableBody.innerHTML = ''; 
+                flightSelect.innerHTML = '<option value="General">General Hub Entry</option>';
+
+                rows.forEach(row => {
+                    const cols = row.split(',');
+                    if (cols.length >= 4) {
+                        const [flight, dest, aircraft, status] = cols;
+                        const s = status.trim().toUpperCase();
+                        let sClass = (s === 'BOARDING') ? 'status-pill boarding' : 'status-pill';
+                        
+                        tableBody.innerHTML += `<tr><td style="color:var(--gold);font-weight:600;">${flight}</td><td>${dest}</td><td style="opacity:0.6;">${aircraft}</td><td><span class="${sClass}">${s}</span></td></tr>`;
+                        flightSelect.innerHTML += `<option value="${flight} to ${dest}">${flight} - ${dest}</option>`;
+                    }
+                });
+            } catch (e) { console.error("Sync Error"); }
+        }
+
+        async function sendBooking() {
+            const name = document.getElementById('pass-name').value;
+            const flight = document.getElementById('pass-flight').value;
+            const sClass = document.getElementById('pass-class').value;
+            if(!name) return alert("Enter name.");
+
+            await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    embeds: [{
+                        title: "🎫 NEW PASSENGER BOOKING",
+                        color: 79544,
+                        fields: [
+                            {name: "Passenger", value: `\`${name}\``, inline: true},
+                            {name: "Class", value: sClass, inline: true},
+                            {name: "Flight", value: flight, inline: false}
+                        ]
+                    }]
+                })
+            });
+            alert("Booking Sent!");
+        }
+
+        async function sendApplication() {
+            const name = document.getElementById('app-name').value;
+            const role = document.getElementById('app-role').value;
+            const reason = document.getElementById('app-reason').value;
+            if(!name) return alert("Enter name.");
+
+            await fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    embeds: [{
+                        title: "👔 NEW CAREER APPLICATION",
+                        color: 12956504,
+                        fields: [
+                            {name: "Candidate", value: `\`${name}\``, inline: true},
+                            {name: "Role", value: role, inline: true},
+                            {name: "Details", value: reason}
+                        ]
+                    }]
+                })
+            });
+            alert("Application Submitted!");
+        }
+
+        window.onload = () => {
+            fetchOps();
+            gsap.to("#loader", { 
+                duration: 1.2, 
+                y: "-100%", 
+                ease: "power4.inOut", 
+                delay: 1,
+                onComplete: () => { document.body.classList.remove('is-loading'); }
+            });
+            setInterval(fetchOps, 30000);
+        };
+    </script>
+</body>
+</html>
